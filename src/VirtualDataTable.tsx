@@ -137,6 +137,14 @@ function cellContent<T>(column: DataColumn<T>, item: T, index: number, keepZero 
     return keepZero ? String(raw ?? "") : String(raw || "");
 }
 
+/** 그릴 것이 없는 칸 값 — null · undefined · false · 빈 글(공백만 포함). 0 은 값이다. */
+function isEmptyNode(node: React.ReactNode): boolean {
+    if (node === null || node === undefined || node === false || node === true) return true;
+    if (typeof node === "string") return node.trim() === "";
+    if (Array.isArray(node)) return node.every(isEmptyNode);
+    return false;
+}
+
 /**
  * 노션풍 선 색(밝은 화면) — 1.24.0 에서 #d9d8d5 → #cccccc(업무함 2026-11-26 사용자 지시 "진한 쪽으로 맞춰" — 대시보드 틀(사이드바 · 머리) 선 #cccccc 와 한 색).
  * 업무함 앱 · @ehfuse/taskbox 가 이 값을 공용 선 색으로 가져다 쓴다 — 바꾸면 표 · 업무 · 앱 선이 함께 바뀐다.
@@ -1872,12 +1880,15 @@ function VirtualDataTableComponent<T>({
                         {meta.length > 0 && (
                             <Box sx={{ display: "flex", flexWrap: "wrap", gap: "2px 12px", fontSize: 15, minWidth: 0 }}>
                                 {meta.map((c) => {
+                                    // 값이 비면 이름도 그리지 않는다(1.25.2) — 수입 줄에 빈 "지출" 처럼 이름만 남던 것(업무함 장부 2026-12-15 사용자 지적).
+                                    const value = cell(c);
+                                    if (isEmptyNode(value)) return null;
                                     const label = c.mobileLabel === false ? null : (c.mobileLabel ?? (typeof c.text === "string" ? c.text : null));
                                     return (
                                         <Box key={String(c.id)} sx={{ display: "inline-flex", alignItems: "center", gap: "4px", minWidth: 0, maxWidth: "100%" }}>
                                             {label ? <Box component="span" sx={{ color: notionTokens.headerColor, flexShrink: 0 }}>{label}</Box> : null}
                                             <Box component="span" sx={{ minWidth: 0, "& > *": { width: "auto !important", textAlign: "left !important" } }}>
-                                                {cell(c)}
+                                                {value}
                                             </Box>
                                         </Box>
                                     );

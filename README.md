@@ -385,7 +385,7 @@ virtualization / `onLoadMore` / `onRowClick` / `selectedRowId` work the same. He
 ```
 
 Slots: `title` (bold first line — default: the first column), `thumb` (left), `badge` (right of the title), `sub` (line under the title),
-`meta` ("header value" pairs that wrap — default for the other columns), `false` (hidden). `mobileLabel` overrides the meta label (`false` = value only).
+`meta` ("header value" pairs that wrap — default for the other columns), `false` (hidden). `mobileLabel` overrides the meta label (`false` = value only). A meta cell whose value is empty (`null`, `undefined`, `false`, blank string) is skipped together with its label.
 
 ## License
 
